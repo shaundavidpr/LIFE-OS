@@ -1,3 +1,4 @@
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,11 +9,12 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
+    
+    OPENAI_MODEL: str = "gpt-6.3-astra"
     OPENAI_API_KEY: str = ""
 
     SUPABASE_URL: str = ""
     SUPABASE_ANON_KEY: str = ""
-    
 
     DATABASE_URL: str = ""
 
@@ -22,3 +24,4 @@ class Settings(BaseSettings):
     )
 
 
+settings = Settings()

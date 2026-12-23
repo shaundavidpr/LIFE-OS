@@ -1,43 +1,41 @@
 
 from typing import Any
 
-from app.core.supabase import supabase
+from app.core.supabase import get_user_supabase_client
 
 
 class TaskService:
 
     @staticmethod
     def create_task(
+        access_token: str,
         user_id: str,
         title: str,
         description: str | None = None,
         priority: int = 3
     ) -> dict[str, Any]:
 
-        task_data = {
+        client = get_user_supabase_client(access_token)
+
+        response = client.table("tasks").insert({
             "user_id": user_id,
             "title": title,
             "description": description,
             "priority": priority
-        }
-
-        response = (
-            supabase
-            .table("tasks")
-            .insert(task_data)
-            .execute()
-        )
+        }).execute()
 
         return response.data[0]
 
     @staticmethod
-    def get_tasks(user_id: str) -> list[dict[str, Any]]:
+    def get_tasks(
+        access_token: str
+    ) -> list[dict[str, Any]]:
+
+        client = get_user_supabase_client(access_token)
 
         response = (
-            supabase
-            .table("tasks")
+            client.table("tasks")
             .select("*")
-            .eq("user_id", user_id)
             .order("created_at", desc=True)
             .execute()
         )
@@ -46,17 +44,17 @@ class TaskService:
 
     @staticmethod
     def update_task_status(
+        access_token: str,
         task_id: str,
-        user_id: str,
         status: str
     ) -> dict[str, Any]:
 
+        client = get_user_supabase_client(access_token)
+
         response = (
-            supabase
-            .table("tasks")
+            client.table("tasks")
             .update({"status": status})
             .eq("id", task_id)
-            .eq("user_id", user_id)
             .execute()
         )
 
@@ -66,14 +64,17 @@ class TaskService:
         return response.data[0]
 
     @staticmethod
-    def delete_task(task_id: str, user_id: str) -> bool:
+    def delete_task(
+        access_token: str,
+        task_id: str
+    ) -> bool:
+
+        client = get_user_supabase_client(access_token)
 
         response = (
-            supabase
-            .table("tasks")
+            client.table("tasks")
             .delete()
             .eq("id", task_id)
-            .eq("user_id", user_id)
             .execute()
         )
 
